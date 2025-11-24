@@ -3,7 +3,8 @@ import { config } from "../config/env.js";
 import { prompts } from "../config/prompts.js";
 
 const ollama = new Ollama({
-    host: config.ollamaHost
+    host: config.ollamaHost,
+    headers: { Authorization: 'Bearer ' + config.ollamaApiKey },
 });
 
 export async function chatWithOllama(historyMessages) {
