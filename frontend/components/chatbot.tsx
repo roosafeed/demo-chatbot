@@ -8,6 +8,7 @@ import ReactMarkdown from "react-markdown"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 interface Message {
@@ -33,6 +34,7 @@ export default function Chatbot({ isOpen, onToggle }: ChatbotProps) {
   ])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [selectedModel, setSelectedModel] = useState<"v1" | "v2">("v1")
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -70,8 +72,10 @@ export default function Chatbot({ isOpen, onToggle }: ChatbotProps) {
         },
       ]
 
+      const apiEndpoint = `http://localhost:3500/api/chat/${selectedModel}`
+
       // Call backend API
-      const response = await fetch("http://localhost:3500/api/chat/v2", {
+      const response = await fetch(apiEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -231,7 +235,18 @@ export default function Chatbot({ isOpen, onToggle }: ChatbotProps) {
                 <Send className="w-4 h-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Try asking: "Who are you?" or "What is TaskWave?"</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">Try asking: "What is TaskWave?"</p>
+              <Select value={selectedModel} onValueChange={(value) => setSelectedModel(value as "v1" | "v2")}>
+                <SelectTrigger className="w-16 h-8 bg-background border-border text-xs">
+                  <SelectValue placeholder="v1" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="v1">v1</SelectItem>
+                  <SelectItem value="v2">v2</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </Card>
       )}
